@@ -9,9 +9,9 @@
     <AssemblyName>AudioSwitcher</AssemblyName>
     <RootNamespace>AudioSwitcher</RootNamespace>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Product>AudioSwitcher</Product>
-    <Description>Cambia la salida de audio de Windows con un solo clic desde la barra de tareas</Description>
+    <Description>Switch Windows audio output with a single taskbar click and control volume with the mouse wheel</Description>
   </PropertyGroup>
 
 </Project>

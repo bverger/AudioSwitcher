@@ -17,17 +17,17 @@ internal static class Program
             AttachConsole(-1);
             using var audio = new AudioManager();
             var devices = audio.GetPlaybackDevices();
-            Console.WriteLine($"Dispositivos de salida activos ({devices.Count}):");
+            Console.WriteLine($"Active playback devices ({devices.Count}):");
             foreach (var d in devices)
             {
                 string mark = d.IsDefault ? "*" : " ";
-                string type = d.IsHeadphones ? "Auriculares" : "Altavoces";
+                string type = d.IsHeadphones ? Strings.Headphones : Strings.Speakers;
                 Console.WriteLine($" [{mark}] {d.Name} ({type})");
             }
             var vol = audio.GetDefaultVolume();
             if (vol.HasValue)
             {
-                Console.WriteLine($"Volumen actual: {vol.Value.VolumePercent}% (Mute: {vol.Value.IsMuted})");
+                Console.WriteLine($"Current volume: {vol.Value.VolumePercent}% (Muted: {vol.Value.IsMuted})");
             }
             return;
         }

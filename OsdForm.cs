@@ -79,7 +79,7 @@ public sealed class OsdForm : Form
     public void ShowVolume(AudioDeviceInfo? device, int volumePercent, bool isMuted)
     {
         _isVolumeMode = true;
-        _deviceName = device?.Name ?? "Volumen";
+        _deviceName = device?.Name ?? Strings.Volume;
         _isHeadphones = device?.IsHeadphones ?? false;
         _volumePercent = Math.Clamp(volumePercent, 0, 100);
         _isMuted = isMuted;
@@ -157,7 +157,7 @@ public sealed class OsdForm : Form
             // Percentage on top-right
             using var pctFont = new Font("Segoe UI Semibold", 9.5f);
             using var pctBrush = new SolidBrush(Color.White);
-            string pctText = _isMuted ? "Mute" : $"{_volumePercent}%";
+            string pctText = _isMuted ? Strings.Muted : $"{_volumePercent}%";
             var pctSize = g.MeasureString(pctText, pctFont);
             g.DrawString(pctText, pctFont, pctBrush, Width - pctSize.Width - 14, 10);
 
@@ -183,7 +183,7 @@ public sealed class OsdForm : Form
         {
             using var subFont = new Font("Segoe UI", 8.5f);
             using var subBrush = new SolidBrush(Color.FromArgb(165, 165, 175));
-            g.DrawString("Salida de audio", subFont, subBrush, 60, 11);
+            g.DrawString(Strings.AudioOutput, subFont, subBrush, 60, 11);
 
             using var titleFont = new Font("Segoe UI Semibold", 10f);
             using var titleBrush = new SolidBrush(Color.White);

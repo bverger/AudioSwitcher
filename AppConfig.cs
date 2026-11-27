@@ -10,6 +10,7 @@ public sealed class AppConfig
 
     public HashSet<string> ExcludedDeviceIds { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public bool ShowPopupOnSwitch { get; set; } = true;
+    public string Language { get; set; } = "auto";
 
     private static string ConfigPath =>
         Path.Combine(

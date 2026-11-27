@@ -17,6 +17,7 @@ public sealed class TrayApplicationContext : ApplicationContext
     {
         _uiContext = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
         _config = AppConfig.Load();
+        Strings.ConfiguredLanguage = _config.Language;
         _audioManager = new AudioManager();
         _osdForm = new OsdForm();
 
@@ -110,7 +111,7 @@ public sealed class TrayApplicationContext : ApplicationContext
         }
         catch (Exception ex)
         {
-            _notifyIcon.ShowBalloonTip(2500, "AudioSwitcher", $"No se pudo cambiar el audio: {ex.Message}", ToolTipIcon.Error);
+            _notifyIcon.ShowBalloonTip(2500, "AudioSwitcher", $"{Strings.SwitchErrorPrefix}{ex.Message}", ToolTipIcon.Error);
         }
     }
 
@@ -152,10 +153,10 @@ public sealed class TrayApplicationContext : ApplicationContext
                 }
             }
 
-            string volSuffix = vol.HasValue ? (muted ? " [Mute]" : $" ({vol.Value}%)") : "";
+            string volSuffix = vol.HasValue ? (muted ? $" [{Strings.Muted}]" : $" ({vol.Value}%)") : "";
             string tooltip = current != null
                 ? $"{current.Name}{volSuffix}"
-                : "AudioSwitcher (sin dispositivos)";
+                : Strings.NoDevicesTooltip;
 
             // NotifyIcon.Text limit is 63 characters in WinForms
             _notifyIcon.Text = tooltip.Length > 63 ? tooltip[..(60 - volSuffix.Length)] + "..." + volSuffix : tooltip;
@@ -180,7 +181,7 @@ public sealed class TrayApplicationContext : ApplicationContext
             devices = new List<AudioDeviceInfo>();
         }
 
-        var header = new ToolStripMenuItem("Salidas de audio (clic izq. para cambiar)")
+        var header = new ToolStripMenuItem(Strings.MenuHeader)
         {
             Enabled = false
         };
@@ -188,7 +189,7 @@ public sealed class TrayApplicationContext : ApplicationContext
 
         if (devices.Count == 0)
         {
-            _contextMenu.Items.Add(new ToolStripMenuItem("(No hay dispositivos activos)") { Enabled = false });
+            _contextMenu.Items.Add(new ToolStripMenuItem(Strings.NoActiveDevices) { Enabled = false });
         }
         else
         {
@@ -222,10 +223,10 @@ public sealed class TrayApplicationContext : ApplicationContext
         _contextMenu.Items.Add(new ToolStripSeparator());
 
         // Submenu to choose which devices participate in 1-click cycle
-        var cycleMenu = new ToolStripMenuItem("Dispositivos en el ciclo (1 clic)");
+        var cycleMenu = new ToolStripMenuItem(Strings.CycleDevicesMenu);
         if (devices.Count == 0)
         {
-            cycleMenu.DropDownItems.Add(new ToolStripMenuItem("(Ninguno)") { Enabled = false });
+            cycleMenu.DropDownItems.Add(new ToolStripMenuItem(Strings.NoneItem) { Enabled = false });
         }
         else
         {
@@ -254,7 +255,7 @@ public sealed class TrayApplicationContext : ApplicationContext
         }
         _contextMenu.Items.Add(cycleMenu);
 
-        var popupItem = new ToolStripMenuItem("Mostrar aviso al cambiar")
+        var popupItem = new ToolStripMenuItem(Strings.ShowPopup)
         {
             Checked = _config.ShowPopupOnSwitch,
             CheckOnClick = true
@@ -266,7 +267,7 @@ public sealed class TrayApplicationContext : ApplicationContext
         };
         _contextMenu.Items.Add(popupItem);
 
-        var startupItem = new ToolStripMenuItem("Iniciar con Windows")
+        var startupItem = new ToolStripMenuItem(Strings.StartWithWindows)
         {
             Checked = AppConfig.IsStartupEnabled(),
             CheckOnClick = true
@@ -277,9 +278,27 @@ public sealed class TrayApplicationContext : ApplicationContext
         };
         _contextMenu.Items.Add(startupItem);
 
+        var languageMenu = new ToolStripMenuItem(Strings.LanguageMenu);
+        foreach (var (code, displayName) in Strings.SupportedLanguages)
+        {
+            var langItem = new ToolStripMenuItem(displayName)
+            {
+                Checked = string.Equals(_config.Language, code, StringComparison.OrdinalIgnoreCase)
+            };
+            langItem.Click += (_, _) =>
+            {
+                _config.Language = code;
+                Strings.ConfiguredLanguage = code;
+                _config.Save();
+                UpdateTrayVisuals();
+            };
+            languageMenu.DropDownItems.Add(langItem);
+        }
+        _contextMenu.Items.Add(languageMenu);
+
         _contextMenu.Items.Add(new ToolStripSeparator());
 
-        var exitItem = new ToolStripMenuItem("Salir");
+        var exitItem = new ToolStripMenuItem(Strings.Exit);
         exitItem.Click += (_, _) => ExitThread();
         _contextMenu.Items.Add(exitItem);
     }
